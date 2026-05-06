@@ -14,6 +14,28 @@ public class Book extends Texts{
 
     @Override 
     public String getId() {
-        
+        return id;
+    }
+
+    @Override
+    public String getTitle(){
+        return title;
+    }
+
+    public String getAuthor(){
+        return author;
+    }
+
+    public String getGenre(){
+        return genre;
+    }
+
+    public int getPages(){
+        return pages;
+    }
+
+    @Override
+    public boolean getIsAvailable(){
+        return isAvailable;
     }
 }
