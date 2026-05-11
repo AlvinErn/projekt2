@@ -15,6 +15,13 @@ import java.util.ArrayList;
 
 public class Main {
     public static void main(String[] args) {
-        System.out.println("Hello world!");
+        System.out.println("Välkommen till ditt bok och magasin bibliotek!");
+        System.out.println("(1) Hämta böcker");
+        System.out.println("(2) Hämta magasin");
+        System.out.println("(3) Visa böcker");
+        System.out.println("(4) Visa magasin");
+        System.out.println("(5) Lägg till bok");
+        System.out.println("(6) Lägg till magasin");
+        
     }
 }

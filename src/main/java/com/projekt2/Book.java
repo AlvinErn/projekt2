@@ -22,7 +22,7 @@ public class Book extends Texts{
         return title;
     }
 
-    public String getAuthor(){
+    public String getAuthor() {
         return author;
     }
 
@@ -37,5 +37,11 @@ public class Book extends Texts{
     @Override
     public boolean getIsAvailable(){
         return isAvailable;
+    }
+
+    @Override
+    public boolean setIsAvailable() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'setIsAvailable'");
     }
 }

@@ -38,4 +38,10 @@ public class Magazine extends Texts{
     public boolean getIsAvailable(){
         return isAvailable;
     }
+
+    @Override
+    public boolean setIsAvailable() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'setIsAvailable'");
+    }
 }
