@@ -67,7 +67,8 @@ public class Main {
 
                     // Visar magasin
                     for (Magazine magazine : magazines) {
-                        System.out.println(magazine.title);
+                        System.out.println("(Id: " + magazine.id + ") - " + magazine.title + " - " + magazine.category + 
+                        " - Published: " + magazine.publishedYear + " - No." + magazine.issueNumber + " - [Available: " + magazine.isAvailable + "]");
                     }
                 } catch (UnirestException e) {
                     // Felmedelande om den inte lyckas hämta från servern
