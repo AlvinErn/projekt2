@@ -24,27 +24,30 @@ public class Main {
 
         Scanner input = new Scanner(System.in);
 
+        ArrayList<Book> books = new ArrayList<>();
+
         while (true) {
             System.out.println("""
                     ------Library------
-                    (1) Get & view books
-                    (2) Get & view magazines
-                    (3) Add book
-                    (4) Add magazine
+                    (1) Hämta & visa böcker
+                    (2) Hämta & visa tidningar
+                    (3) Lägg till bok
+                    (4) Lägg till tidning
+                    (5) Avsluta
                     """);
             int val = Integer.parseInt(input.nextLine());
 
-            if (val > 6 || val < 1) {
-                System.out.println("Please try again (1-6)");
+            if (val > 5 || val < 1) {
+                System.out.println("Var god ange en giltig sifra (1-5)");
                 System.out.println("");
             } else if (val == 1) {
-                System.out.println("Loading books...");
+                System.out.println("Hämtar böcker...");
                 try {
                     // Hämtar böcker
                     HttpResponse<String> response = Unirest.get("http://10.151.168.5:3125/books").asString();
                     Type listType = new TypeToken<ArrayList<Book>>(){}.getType();
 
-                    ArrayList<Book> books = gson.fromJson(response.getBody(), listType);
+                    books = gson.fromJson(response.getBody(), listType);
 
                     // Visar böcker
                     for (Book book : books) {
@@ -54,10 +57,10 @@ public class Main {
                 }
                 } catch (UnirestException e) {
                     // Felmedelande om den inte lyckas hämta från servern
-                    System.out.println("Failed to get books");
+                    System.out.println("Misslyckades hämta böcker!");
                 }
             } else if (val == 2) {
-                System.out.println("Loading magazines...");
+                System.out.println("Hämtar tidningar...");
                 try {
                     // Hämtar magasin
                     HttpResponse<String> response = Unirest.get("http://10.151.168.5:3125/magazines").asString();
@@ -68,12 +71,46 @@ public class Main {
                     // Visar magasin
                     for (Magazine magazine : magazines) {
                         System.out.println("(Id: " + magazine.id + ") - " + magazine.title + " - " + magazine.category + 
-                        " - Published: " + magazine.publishedYear + " - No." + magazine.issueNumber + " - [Available: " + magazine.isAvailable + "]");
+                        " - Published: " + magazine.publishedYear + " - No." + magazine.issueNumber + " - [Available: " + 
+                        magazine.isAvailable + "]");
                     }
                 } catch (UnirestException e) {
                     // Felmedelande om den inte lyckas hämta från servern
-                    System.out.println("Failed to get magazines");
+                    System.out.println("Misslyckades hämta tidningar");
                 }
+            } else if (val == 3) {
+                System.out.println("Id:");
+                String id = input.nextLine();
+
+                System.out.println("Title:");
+                String title = input.nextLine();
+
+                System.out.println("Author:");
+                String author = input.nextLine();
+
+                System.out.println("Genre: ");
+                String genre = input.nextLine();
+
+                System.out.println("Pages:");
+                int pages = Integer.parseInt(input.nextLine());
+                
+                Book newBook = new Book(
+                    id,
+                    title,
+                    author,
+                    genre,
+                    pages,
+                    true
+                );
+
+                books.add(newBook);
+
+                System.out.println("Ny bok tillagd! [" + newBook.title + "]");
+            } else if (val == 4) {
+                System.out.println("");
+            } else if (val == 5) {
+                System.out.println("Programmet avslutat.");
+                break;
             }
         }
     }
