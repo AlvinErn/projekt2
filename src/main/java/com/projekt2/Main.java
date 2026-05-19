@@ -26,6 +26,9 @@ public class Main {
 
         ArrayList<Book> books = new ArrayList<>();
 
+        Unirest.delete("http://10.151.168.5:3125/books/YLa3Ryo60f0")
+        .asString();
+
         while (true) {
             System.out.println("""
                     ------Library------
@@ -34,6 +37,7 @@ public class Main {
                     (3) Lägg till bok
                     (4) Lägg till tidning
                     (5) Avsluta
+                    (6) Ta bort saker
                     """);
             int val = Integer.parseInt(input.nextLine());
 
@@ -45,16 +49,18 @@ public class Main {
                 try {
                     // Hämtar böcker
                     HttpResponse<String> response = Unirest.get("http://10.151.168.5:3125/books").asString();
-                    Type listType = new TypeToken<ArrayList<Book>>(){}.getType();
+                    Type listType = new TypeToken<ArrayList<Book>>() {
+                    }.getType();
 
                     books = gson.fromJson(response.getBody(), listType);
 
                     // Visar böcker
                     for (Book book : books) {
                         // Skriver ut info om böckerna
-                    System.out.println("(Id: " + book.id + ") - " + book.title + " - " + book.author +
-                     " - " + book.genre + " - (s." + book.pages + ")" + " [Available: " + book.isAvailable + "]");
-                }
+                        System.out.println("(Id: " + book.id + ") - " + book.title + " - " + book.author +
+                                " - " + book.genre + " - (s." + book.pages + ")" + " [Available: " + book.isAvailable
+                                + "]");
+                    }
                 } catch (UnirestException e) {
                     // Felmedelande om den inte lyckas hämta från servern
                     System.out.println("Misslyckades hämta böcker!");
@@ -64,23 +70,33 @@ public class Main {
                 try {
                     // Hämtar magasin
                     HttpResponse<String> response = Unirest.get("http://10.151.168.5:3125/magazines").asString();
-                    Type listType = new TypeToken<ArrayList<Magazine>>(){}.getType();
+                    Type listType = new TypeToken<ArrayList<Magazine>>() {
+                    }.getType();
 
                     ArrayList<Magazine> magazines = gson.fromJson(response.getBody(), listType);
 
                     // Visar magasin
                     for (Magazine magazine : magazines) {
-                        System.out.println("(Id: " + magazine.id + ") - " + magazine.title + " - " + magazine.category + 
-                        " - Published: " + magazine.publishedYear + " - No." + magazine.issueNumber + " - [Available: " + 
-                        magazine.isAvailable + "]");
+                        System.out.println("(Id: " + magazine.id + ") - " + magazine.title + " - " + magazine.category +
+                                " - Published: " + magazine.publishedYear + " - No." + magazine.issueNumber
+                                + " - [Available: " +
+                                magazine.isAvailable + "]");
                     }
                 } catch (UnirestException e) {
                     // Felmedelande om den inte lyckas hämta från servern
                     System.out.println("Misslyckades hämta tidningar");
                 }
             } else if (val == 3) {
-                System.out.println("Id:");
-                String id = input.nextLine();
+
+                int nextId = 1;
+
+                for (Book book : books) {
+                    int currentId = Integer.parseInt(book.id);
+
+                    if(currentId >= nextId) {
+                        nextId = currentId +1;
+                    }
+                }
 
                 System.out.println("Title:");
                 String title = input.nextLine();
@@ -93,24 +109,48 @@ public class Main {
 
                 System.out.println("Pages:");
                 int pages = Integer.parseInt(input.nextLine());
-                
+
                 Book newBook = new Book(
-                    id,
-                    title,
-                    author,
-                    genre,
-                    pages,
-                    true
-                );
+                    String.valueOf(nextId),
+                        title,
+                        author,
+                        genre,
+                        pages,
+                        true);
 
-                books.add(newBook);
+                try {
+                    Unirest.post("http://10.151.168.5:3125/books")
+                            .header("Content-Type", "application/json")
+                            .body(gson.toJson(newBook))
+                            .asString();
+                    System.out.println("Ny bok tillagd! [" + newBook.title + "]");
+                } catch (UnirestException e) {
+                    System.out.println("Kunde inte lägga till ny bok: " + newBook.title);
+                }
 
-                System.out.println("Ny bok tillagd! [" + newBook.title + "]");
             } else if (val == 4) {
                 System.out.println("");
             } else if (val == 5) {
                 System.out.println("Programmet avslutat.");
                 break;
+            } else if (val == 6) {
+                System.out.println("""
+                        -------Ta bort------
+                        (1) Ta bort bok
+                        (2) Ta bort tidning
+                        (3) Tillbaks
+                        """);
+                        int tbval = Integer.parseInt(input.nextLine());
+                        if (tbval == 1) {
+                            System.out.println("Ange bok title: ");
+                            String tbbok = input.nextLine();
+                        } else if (tbval == 2) {
+
+                        } else if (tbval == 3) {
+
+                        } else {
+
+                        }
             }
         }
     }
