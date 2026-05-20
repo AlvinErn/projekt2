@@ -1,3 +1,5 @@
+// Alvin Erngren | main med olika val så att man kan ta bort och lägga till böcker/tidningar och hämta de från servern
+
 package com.projekt2;
 
 import com.google.gson.*;
@@ -20,31 +22,34 @@ public class Main {
     public static void main(String[] args) {
 
         Gson gson = new Gson(); // Översätter data | json -> gson
-        String URL = "http://10.151.168.5:3125/"; // URL till servern
+        
 
         Scanner input = new Scanner(System.in);
 
         ArrayList<Book> books = new ArrayList<>();
 
+        ArrayList<Magazine> magazines = new ArrayList<>();
+
         Unirest.delete("http://10.151.168.5:3125/books/YLa3Ryo60f0")
-        .asString();
+                .asString();
 
         while (true) {
+            // Start meny
             System.out.println("""
                     ------Library------
                     (1) Hämta & visa böcker
                     (2) Hämta & visa tidningar
                     (3) Lägg till bok
                     (4) Lägg till tidning
-                    (5) Avsluta
-                    (6) Ta bort saker
+                    (5) Ta bort saker
+                    (6) Avsluta
                     """);
             int val = Integer.parseInt(input.nextLine());
 
-            if (val > 5 || val < 1) {
-                System.out.println("Var god ange en giltig sifra (1-5)");
+            if (val > 6 || val < 1) { // Felmeddelande om användaren inte skriver in en siffra 1-6
+                System.out.println("Var god ange en giltig sifra (1-6)");
                 System.out.println("");
-            } else if (val == 1) {
+            } else if (val == 1) { // Hämtar och visar böcker
                 System.out.println("Hämtar böcker...");
                 try {
                     // Hämtar böcker
@@ -62,20 +67,20 @@ public class Main {
                                 + "]");
                     }
                 } catch (UnirestException e) {
-                    // Felmedelande om den inte lyckas hämta från servern
+                    // Felmedelande om den inte lyckas hämta böckerna från servern
                     System.out.println("Misslyckades hämta böcker!");
                 }
-            } else if (val == 2) {
+            } else if (val == 2) { // Hämtar och visar tidningar
                 System.out.println("Hämtar tidningar...");
                 try {
-                    // Hämtar magasin
+                    // Hämtar tidningar
                     HttpResponse<String> response = Unirest.get("http://10.151.168.5:3125/magazines").asString();
                     Type listType = new TypeToken<ArrayList<Magazine>>() {
                     }.getType();
 
-                    ArrayList<Magazine> magazines = gson.fromJson(response.getBody(), listType);
+                    magazines = gson.fromJson(response.getBody(), listType);
 
-                    // Visar magasin
+                    // Visar tidningar
                     for (Magazine magazine : magazines) {
                         System.out.println("(Id: " + magazine.id + ") - " + magazine.title + " - " + magazine.category +
                                 " - Published: " + magazine.publishedYear + " - No." + magazine.issueNumber
@@ -83,20 +88,12 @@ public class Main {
                                 magazine.isAvailable + "]");
                     }
                 } catch (UnirestException e) {
-                    // Felmedelande om den inte lyckas hämta från servern
+                    // Felmedelande om den inte lyckas hämta tidningarna från servern
                     System.out.println("Misslyckades hämta tidningar");
                 }
             } else if (val == 3) {
 
-                int nextId = 1;
-
-                for (Book book : books) {
-                    int currentId = Integer.parseInt(book.id);
-
-                    if(currentId >= nextId) {
-                        nextId = currentId +1;
-                    }
-                }
+                int nextId = books.size() +1;
 
                 System.out.println("Title:");
                 String title = input.nextLine();
@@ -111,7 +108,7 @@ public class Main {
                 int pages = Integer.parseInt(input.nextLine());
 
                 Book newBook = new Book(
-                    String.valueOf(nextId),
+                        String.valueOf(nextId),
                         title,
                         author,
                         genre,
@@ -129,28 +126,70 @@ public class Main {
                 }
 
             } else if (val == 4) {
-                System.out.println("");
+                int nextId = magazines.size() +1;
+
+                System.out.println("Title:");
+                String title = input.nextLine();
+
+                System.out.println("Issuenumber:");
+                int issueNumber = Integer.parseInt(input.nextLine());
+
+                System.out.println("Category: ");
+                String category = input.nextLine();
+
+                System.out.println("Year published:");
+                int publishedYear = Integer.parseInt(input.nextLine());
+
+                Magazine newMagazine = new Magazine(
+                        String.valueOf(nextId),
+                        title,
+                        issueNumber,
+                        category,
+                        publishedYear,
+                        true);
+
+                try {
+                    Unirest.post("http://10.151.168.5:3125/magazines")
+                            .header("Content-Type", "application/json")
+                            .body(gson.toJson(newMagazine))
+                            .asString();
+                    System.out.println("Ny tidning tillagd! [" + newMagazine.title + "]");
+                } catch (UnirestException e) {
+                    System.out.println("Kunde inte lägga till ny tidning: " + newMagazine.title);
+                }
             } else if (val == 5) {
+                while (true) {
+
+                    // "Ta bort" meny
+                    System.out.println("""
+                            -------Ta bort------
+                            (1) Ta bort bok
+                            (2) Ta bort tidning
+                            (3) Tillbaks
+                            """);
+                    int tbval = Integer.parseInt(input.nextLine());
+                    if (tbval == 1) { // Tar bort bok med angivet id
+                        System.out.println("Ange bokens id: ");
+                        String dbId = input.nextLine();
+                        Unirest.delete("http://10.151.168.5:3125/books/" + dbId)
+                                .asString();
+                        System.out.println("Tog bort bok med id: " + dbId);
+                    } else if (tbval == 2) { // Tar bort tidning med angivet id
+                        System.out.println("Ange tidningens id: ");
+                        String dtId = input.nextLine();
+                        Unirest.delete("http://10.151.168.5:3125/magazines/" + dtId)
+                                .asString();
+                        System.out.println("Tog bort tidning med id: " + dtId);
+
+                    } else if (tbval == 3) { // Går tillbaks till start meny
+                        break;
+                    } else { // Felmeddelande om användare inte anger en siffra 1-3
+                        System.out.println("Var god ange en giltig sifra (1-3)");
+                    }
+                }
+            } else if (val == 6) { // Avslutar programmet
                 System.out.println("Programmet avslutat.");
                 break;
-            } else if (val == 6) {
-                System.out.println("""
-                        -------Ta bort------
-                        (1) Ta bort bok
-                        (2) Ta bort tidning
-                        (3) Tillbaks
-                        """);
-                        int tbval = Integer.parseInt(input.nextLine());
-                        if (tbval == 1) {
-                            System.out.println("Ange bok title: ");
-                            String tbbok = input.nextLine();
-                        } else if (tbval == 2) {
-
-                        } else if (tbval == 3) {
-
-                        } else {
-
-                        }
             }
         }
     }
